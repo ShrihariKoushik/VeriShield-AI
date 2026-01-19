@@ -84,7 +84,7 @@ const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] flex">
+    <div className="h-screen bg-[#f8fafc] flex overflow-hidden">
       <Sidebar 
         activeTab={activeTab} 
         setActiveTab={setActiveTab} 
@@ -92,8 +92,8 @@ const App: React.FC = () => {
         onClose={() => setIsSidebarOpen(false)} 
       />
 
-      <main className="flex-1 lg:ml-64 min-h-screen flex flex-col transition-all">
-        <header className="h-20 bg-white border-b border-slate-100 px-4 lg:px-8 flex items-center justify-between sticky top-0 z-40">
+      <main className="flex-1 lg:ml-64 h-full flex flex-col transition-all overflow-hidden">
+        <header className="h-20 bg-white border-b border-slate-100 px-4 lg:px-8 flex items-center justify-between sticky top-0 z-40 shrink-0">
           <div className="flex items-center gap-4 flex-1">
             <button 
               onClick={() => setIsSidebarOpen(true)}
@@ -167,7 +167,7 @@ const App: React.FC = () => {
           {renderContent()}
         </div>
 
-        <footer className="px-4 lg:px-8 py-4 bg-white border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-4 text-center sm:text-left">
+        <footer className="px-4 lg:px-8 py-4 bg-white border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-4 text-center sm:text-left shrink-0">
           <p className="text-[9px] text-slate-400 font-medium uppercase tracking-[0.2em]">VeriShield Security Layer v2.5.0</p>
           <div className="flex gap-4">
             <span className="text-[9px] text-indigo-500 font-bold flex items-center gap-1 uppercase tracking-tighter">

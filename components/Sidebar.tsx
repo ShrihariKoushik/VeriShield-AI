@@ -25,7 +25,7 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, isOpen, onCl
         fixed left-0 top-0 h-screen bg-slate-950 text-white flex flex-col z-[70] transition-transform duration-300 ease-in-out
         w-64 lg:translate-x-0 ${isOpen ? 'translate-x-0' : '-translate-x-full'} border-r border-slate-900
       `}>
-        <div className="p-6 flex items-center justify-between border-b border-slate-900">
+        <div className="p-6 flex items-center justify-between border-b border-slate-900 shrink-0">
           <div className="flex items-center gap-3">
             <div className="bg-indigo-600 p-2.5 rounded-xl shrink-0 shadow-lg shadow-indigo-600/20">
               <Shield size={22} className="text-white" />
@@ -40,8 +40,8 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, isOpen, onCl
           </button>
         </div>
         
-        <nav className="flex-1 mt-6 px-4">
-          <ul className="space-y-1.5">
+        <nav className="flex-1 mt-6 px-4 overflow-y-auto scrollbar-hide">
+          <ul className="space-y-1.5 pb-6">
             {NAV_ITEMS.map((item) => (
               <li key={item.id}>
                 <button
@@ -65,7 +65,7 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, isOpen, onCl
           </ul>
         </nav>
 
-        <div className="p-6 border-t border-slate-900">
+        <div className="p-6 border-t border-slate-900 shrink-0">
           <div className="bg-slate-900/50 rounded-2xl p-4 border border-slate-800 shadow-xl">
             <div className="flex justify-between items-center mb-2">
               <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Compliance</p>
