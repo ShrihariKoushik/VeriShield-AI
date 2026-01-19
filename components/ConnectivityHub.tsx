@@ -1,8 +1,10 @@
 
-import React from 'react';
-import { Terminal, Cpu, Monitor, Code, Zap, Globe, Layers, Key, ShieldCheck, Check } from 'lucide-react';
+import React, { useState } from 'react';
+import { Terminal, Cpu, Monitor, Code, Zap, Globe, Layers, Key, ShieldCheck, Check, AlertOctagon, ShieldAlert, Database } from 'lucide-react';
 
 const ConnectivityHub: React.FC = () => {
+  const [failSafeMode, setFailSafeMode] = useState<'closed' | 'open'>('closed');
+
   return (
     <div className="p-4 lg:p-8 space-y-8 max-w-7xl mx-auto">
       <header className="flex justify-between items-end">
@@ -15,6 +17,63 @@ const ConnectivityHub: React.FC = () => {
           <span className="text-[10px] font-black text-indigo-700 uppercase tracking-widest">mTLS v3.0</span>
         </div>
       </header>
+
+      {/* Operational Safety Controls */}
+      <section className="bg-white p-8 rounded-[40px] border border-slate-100 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-10">
+        <div className="space-y-6">
+          <div className="flex items-center gap-4">
+            <div className="p-3 bg-red-50 text-red-600 rounded-2xl border border-red-100">
+              <AlertOctagon size={24} />
+            </div>
+            <div>
+              <h4 className="text-lg font-black text-slate-900 uppercase tracking-tight">Fail-Safe Protocol</h4>
+              <p className="text-xs text-slate-500 font-bold uppercase tracking-widest">System behavior during Inspector downtime</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <button 
+              onClick={() => setFailSafeMode('closed')}
+              className={`p-6 rounded-3xl border-2 transition-all text-left space-y-3 ${failSafeMode === 'closed' ? 'bg-slate-950 border-slate-950 text-white shadow-xl' : 'bg-white border-slate-100 text-slate-400 hover:border-slate-200'}`}
+            >
+              <ShieldAlert size={20} className={failSafeMode === 'closed' ? 'text-red-400' : 'text-slate-300'} />
+              <div className="font-black text-[10px] uppercase tracking-widest">Fail-Closed (Secure)</div>
+              <p className="text-[10px] opacity-60 leading-relaxed font-bold">Standard for Banking. If inspection fails, all AI traffic is blocked.</p>
+            </button>
+            <button 
+              onClick={() => setFailSafeMode('open')}
+              className={`p-6 rounded-3xl border-2 transition-all text-left space-y-3 ${failSafeMode === 'open' ? 'bg-indigo-600 border-indigo-600 text-white shadow-xl' : 'bg-white border-slate-100 text-slate-400 hover:border-slate-200'}`}
+            >
+              <Zap size={20} className={failSafeMode === 'open' ? 'text-indigo-200' : 'text-slate-300'} />
+              <div className="font-black text-[10px] uppercase tracking-widest">Fail-Open (Velocity)</div>
+              <p className="text-[10px] opacity-60 leading-relaxed font-bold">Standard for Dev. Traffic bypasses inspection if engine is offline.</p>
+            </button>
+          </div>
+        </div>
+
+        <div className="space-y-6">
+          <div className="flex items-center gap-4">
+            <div className="p-3 bg-indigo-50 text-indigo-600 rounded-2xl border border-indigo-100">
+              <Database size={24} />
+            </div>
+            <div>
+              <h4 className="text-lg font-black text-slate-900 uppercase tracking-tight">Customer Managed Keys (BYOK)</h4>
+              <p className="text-xs text-slate-500 font-bold uppercase tracking-widest">Full sovereignty over ledger encryption</p>
+            </div>
+          </div>
+          <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100 space-y-4">
+             <div className="flex justify-between items-center">
+                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Active HSM Provider</span>
+                <span className="text-[10px] font-black text-indigo-600 bg-white px-3 py-1 rounded-lg border border-indigo-100">AWS KMS (US-EAST-1)</span>
+             </div>
+             <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
+                <div className="h-full bg-indigo-500 w-full"></div>
+             </div>
+             <button className="w-full py-3 bg-white text-slate-900 border border-slate-200 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-slate-50 transition-all shadow-sm">
+                Rotate Encryption Keys
+             </button>
+          </div>
+        </div>
+      </section>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         <div className="bg-white p-8 rounded-[32px] shadow-sm border border-slate-100 flex flex-col hover:shadow-xl hover:shadow-slate-200/50 transition-all group">
@@ -56,7 +115,7 @@ const ConnectivityHub: React.FC = () => {
           </div>
           <h3 className="font-black text-slate-900 text-xl mb-3 tracking-tight">Neural Firewall</h3>
           <p className="text-sm text-slate-500 font-medium leading-relaxed flex-1 mb-8">
-            managed browser profiles to block unauthorized AI web interfaces and scan every DOM-level prompt.
+            Managed browser profiles to block unauthorized AI web interfaces and scan every DOM-level prompt.
           </p>
           <div className="flex items-center gap-3 text-[10px] text-indigo-600 font-black uppercase tracking-widest mb-6 bg-indigo-50/50 p-3 rounded-xl border border-indigo-100">
             <Layers size={14} /> DOM-Inspection: Active
