@@ -19,7 +19,7 @@ const App: React.FC = () => {
   const [showNotifications, setShowNotifications] = useState(false);
   const notificationRef = useRef<HTMLDivElement>(null);
 
-  const [notifications] = useState([
+  const [notifications, setNotifications] = useState([
     { id: 1, type: 'alert', message: 'Unauthorized prompt attempt blocked', time: '2m ago' },
     { id: 2, type: 'info', message: 'Gateway Node SG-PROX-01 updated', time: '1h ago' },
     { id: 3, type: 'info', message: 'System healthy. No bypass detected.', time: '4h ago' },
@@ -118,7 +118,7 @@ const App: React.FC = () => {
                 className={`relative p-2 rounded-lg transition-colors ${showNotifications ? 'bg-slate-100 text-slate-900' : 'text-slate-400 hover:text-slate-600'}`}
               >
                 <Bell size={20} />
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-indigo-500 rounded-full border-2 border-white"></span>
+                {notifications.length > 0 && <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-indigo-500 rounded-full border-2 border-white"></span>}
               </button>
 
               {showNotifications && (
@@ -128,20 +128,31 @@ const App: React.FC = () => {
                     <button onClick={() => setShowNotifications(false)} className="text-slate-400 hover:text-slate-900"><X size={16} /></button>
                   </div>
                   <div className="divide-y divide-slate-50 max-h-96 overflow-y-auto">
-                    {notifications.map(n => (
-                      <div key={n.id} className="p-4 hover:bg-slate-50 transition-all flex gap-3">
-                        <div className={`mt-0.5 ${n.type === 'alert' ? 'text-red-500' : 'text-indigo-500'}`}>
-                          {n.type === 'alert' ? <AlertCircle size={16} /> : <Info size={16} />}
+                    {notifications.length > 0 ? (
+                      notifications.map(n => (
+                        <div key={n.id} className="p-4 hover:bg-slate-50 transition-all flex gap-3">
+                          <div className={`mt-0.5 ${n.type === 'alert' ? 'text-red-500' : 'text-indigo-500'}`}>
+                            {n.type === 'alert' ? <AlertCircle size={16} /> : <Info size={16} />}
+                          </div>
+                          <div>
+                            <p className="text-xs text-slate-900 font-medium leading-tight">{n.message}</p>
+                            <p className="text-[10px] text-slate-400 mt-1 font-bold">{n.time}</p>
+                          </div>
                         </div>
-                        <div>
-                          <p className="text-xs text-slate-900 font-medium leading-tight">{n.message}</p>
-                          <p className="text-[10px] text-slate-400 mt-1 font-bold">{n.time}</p>
-                        </div>
+                      ))
+                    ) : (
+                      <div className="p-8 text-center text-slate-400 text-[10px] font-bold uppercase tracking-widest">
+                        All systems clear
                       </div>
-                    ))}
+                    )}
                   </div>
                   <div className="p-3 border-t border-slate-50 text-center">
-                    <button className="text-[10px] font-bold uppercase text-indigo-600 tracking-widest hover:underline">Dismiss All Alerts</button>
+                    <button 
+                      onClick={() => setNotifications([])}
+                      className="text-[10px] font-bold uppercase text-indigo-600 tracking-widest hover:underline"
+                    >
+                      Dismiss All Alerts
+                    </button>
                   </div>
                 </div>
               )}

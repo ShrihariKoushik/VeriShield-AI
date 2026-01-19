@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { Send, ShieldAlert, CheckCircle2, AlertTriangle, FileDigit, User, Loader2, ShieldCheck, Lock, Activity, Eye, ArrowRight, Database, Timer } from 'lucide-react';
+import { Send, ShieldAlert, CheckCircle2, AlertTriangle, FileDigit, User, Loader2, ShieldCheck, Lock, Activity, Eye, ArrowRight, Database, Timer, RefreshCw } from 'lucide-react';
 import { VeriShieldInspector } from '../services/geminiService';
 import { InspectionResult, PolicyAction } from '../types';
 import { supabase } from '../lib/supabase';
@@ -19,6 +19,14 @@ const GatewaySimulator: React.FC<GatewaySimulatorProps> = ({ user }) => {
   const [auditHash, setAuditHash] = useState<string | null>(null);
   const [showSavedToast, setShowSavedToast] = useState(false);
   const [latencyMetrics, setLatencyMetrics] = useState<{ p50: number, p95: number } | null>(null);
+
+  const handleClear = () => {
+    setPrompt('');
+    setResult(null);
+    setAuditHash(null);
+    setLatencyMetrics(null);
+    setCurrentStep(0);
+  };
 
   const handleTest = async () => {
     if (!prompt.trim()) return;
@@ -153,20 +161,30 @@ const GatewaySimulator: React.FC<GatewaySimulatorProps> = ({ user }) => {
                 className="w-full h-full p-10 bg-slate-950 text-white caret-indigo-500 placeholder:text-slate-700 resize-none focus:outline-none focus:ring-1 focus:ring-indigo-500/30 text-lg font-medium leading-relaxed selection:bg-indigo-500/30"
                 spellCheck={false}
               />
-              <button
-                onClick={handleTest}
-                disabled={isProcessing || !prompt.trim()}
-                className={`absolute bottom-8 right-8 px-8 py-5 rounded-2xl flex items-center gap-4 transition-all ${
-                  isProcessing || !prompt.trim() 
-                    ? 'bg-slate-800 text-slate-600 border border-slate-700' 
-                    : 'bg-indigo-600 text-white hover:bg-indigo-500 shadow-2xl shadow-indigo-600/30 active:scale-95 border border-indigo-400/20'
-                }`}
-              >
-                {isProcessing ? <Loader2 className="animate-spin" size={20} /> : <ShieldCheck size={20} />}
-                <span className="font-black text-xs uppercase tracking-[0.15em]">
-                  {isProcessing ? 'Inspecting RAM' : 'Vault Scan'}
-                </span>
-              </button>
+              <div className="absolute bottom-8 right-8 flex gap-4">
+                <button
+                  onClick={handleClear}
+                  disabled={isProcessing || (!prompt && !result)}
+                  className="px-6 py-5 rounded-2xl flex items-center gap-3 transition-all bg-slate-800 text-slate-400 hover:bg-slate-700 border border-slate-700 active:scale-95 disabled:opacity-50"
+                >
+                  <RefreshCw size={18} />
+                  <span className="font-black text-xs uppercase tracking-[0.15em]">Clear</span>
+                </button>
+                <button
+                  onClick={handleTest}
+                  disabled={isProcessing || !prompt.trim()}
+                  className={`px-8 py-5 rounded-2xl flex items-center gap-4 transition-all ${
+                    isProcessing || !prompt.trim() 
+                      ? 'bg-slate-800 text-slate-600 border border-slate-700' 
+                      : 'bg-indigo-600 text-white hover:bg-indigo-500 shadow-2xl shadow-indigo-600/30 active:scale-95 border border-indigo-400/20'
+                  }`}
+                >
+                  {isProcessing ? <Loader2 className="animate-spin" size={20} /> : <ShieldCheck size={20} />}
+                  <span className="font-black text-xs uppercase tracking-[0.15em]">
+                    {isProcessing ? 'Inspecting RAM' : 'Vault Scan'}
+                  </span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
