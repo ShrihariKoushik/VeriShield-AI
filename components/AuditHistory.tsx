@@ -33,11 +33,9 @@ const AuditHistory: React.FC<AuditHistoryProps> = ({ user }) => {
     if (logs.length === 0) return;
     setExporting(true);
 
-    // CSV Construction
     const headers = ["ID", "Timestamp", "Model", "Risk Score", "Outcome", "Detected Entities", "Original Prompt", "Sanitized Prompt"];
     
     const rows = logs.map(log => {
-      // Escape quotes for CSV
       const escape = (str: any) => {
         if (str === null || str === undefined) return '';
         const s = String(str);
@@ -64,9 +62,8 @@ const AuditHistory: React.FC<AuditHistoryProps> = ({ user }) => {
     const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     
-    // Create filename with today's date
     const today = new Date().toISOString().split('T')[0];
-    const filename = `VeriShield_Audit_Ledger_${today}.csv`;
+    const filename = `VeriShield_Audit_Vault_${today}.csv`;
 
     const link = document.createElement("a");
     link.setAttribute("href", url);
@@ -84,7 +81,7 @@ const AuditHistory: React.FC<AuditHistoryProps> = ({ user }) => {
   if (loading) {
     return (
       <div className="h-[60vh] flex items-center justify-center">
-        <Loader2 className="animate-spin text-emerald-500" size={32} />
+        <Loader2 className="animate-spin text-indigo-600" size={32} />
       </div>
     );
   }
@@ -92,74 +89,80 @@ const AuditHistory: React.FC<AuditHistoryProps> = ({ user }) => {
   return (
     <div className="p-8 space-y-8 max-w-7xl mx-auto relative">
       {showToast && (
-        <div className="fixed top-24 right-8 z-50 bg-emerald-600 text-white px-6 py-3 rounded-xl shadow-2xl flex items-center gap-3 animate-in fade-in slide-in-from-top-4">
-          <CheckCircle2 size={20} />
-          <span className="font-bold text-sm uppercase tracking-widest">Excel Report Exported</span>
+        <div className="fixed top-24 right-8 z-50 bg-slate-900 text-white px-8 py-4 rounded-2xl shadow-2xl flex items-center gap-4 animate-in fade-in slide-in-from-top-4 ring-1 ring-white/10">
+          <div className="bg-indigo-600 p-2 rounded-lg">
+            <CheckCircle2 size={20} />
+          </div>
+          <div>
+            <p className="font-black text-xs uppercase tracking-widest">Archive Exported</p>
+            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-tight">CSV Vault Report successfully compiled</p>
+          </div>
         </div>
       )}
 
       <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900">Audit Ledger</h2>
-          <p className="text-slate-500">Persistent interaction logs from your account.</p>
+          <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Audit Ledger</h2>
+          <p className="text-slate-500">Persistent immutable logs from your security credentials.</p>
         </div>
         <button 
           onClick={handleExport}
           disabled={logs.length === 0 || exporting}
-          className="px-6 py-3 bg-slate-900 text-white rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-slate-800 transition-all shadow-lg shadow-slate-200 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-8 py-3.5 bg-indigo-600 text-white rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] flex items-center gap-3 hover:bg-indigo-500 transition-all shadow-xl shadow-indigo-600/30 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {exporting ? <Loader2 className="animate-spin" size={18} /> : <Download size={18} />}
-          Export History
+          Download Ledger
         </button>
       </header>
 
       {logs.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-dashed border-slate-200 p-20 text-center flex flex-col items-center">
-          <FileText size={48} className="text-slate-200 mb-4" />
-          <h3 className="text-lg font-bold text-slate-400 uppercase tracking-widest">No Logs Found</h3>
-          <p className="text-slate-400 text-sm mt-1">Start a trial in the Gateway to generate compliance entries.</p>
+        <div className="bg-white rounded-[40px] border-2 border-dashed border-slate-200 p-24 text-center flex flex-col items-center shadow-inner shadow-slate-50">
+          <FileText size={64} className="text-slate-100 mb-6" />
+          <h3 className="text-sm font-black text-slate-400 uppercase tracking-[0.2em]">Vault Empty</h3>
+          <p className="text-slate-400 text-xs mt-3 max-w-xs font-bold leading-relaxed">No telemetry data has been routed to this vault node yet.</p>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm overflow-x-auto">
+        <div className="bg-white rounded-[32px] border border-slate-100 overflow-hidden shadow-sm overflow-x-auto ring-1 ring-slate-100">
           <table className="w-full text-left">
-            <thead className="bg-slate-50 border-b border-slate-200">
+            <thead className="bg-slate-50 border-b border-slate-100">
               <tr>
-                <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Timestamp</th>
-                <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Model</th>
-                <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Risk Score</th>
-                <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Outcome</th>
-                <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Actions</th>
+                <th className="px-8 py-5 text-[11px] font-black text-slate-500 uppercase tracking-widest">Handshake Time</th>
+                <th className="px-8 py-5 text-[11px] font-black text-slate-500 uppercase tracking-widest">Endpoint</th>
+                <th className="px-8 py-5 text-[11px] font-black text-slate-500 uppercase tracking-widest">Risk Level</th>
+                <th className="px-8 py-5 text-[11px] font-black text-slate-500 uppercase tracking-widest">Disposition</th>
+                <th className="px-8 py-5 text-[11px] font-black text-slate-500 uppercase tracking-widest">Inspect</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-50">
               {logs.map((log) => (
-                <tr key={log.id} className="hover:bg-slate-50 transition-all">
-                  <td className="px-6 py-5">
-                    <div className="text-xs font-bold text-slate-900">{new Date(log.created_at).toLocaleString()}</div>
-                    <div className="text-[10px] text-slate-400 font-mono truncate w-32">{log.id}</div>
+                <tr key={log.id} className="hover:bg-slate-50 transition-all group">
+                  <td className="px-8 py-6">
+                    <div className="text-xs font-black text-slate-900 leading-none mb-1.5">{new Date(log.created_at).toLocaleString()}</div>
+                    <div className="text-[10px] text-slate-400 font-mono tracking-tighter">TX-{log.id.slice(0, 8).toUpperCase()}</div>
                   </td>
-                  <td className="px-6 py-5 text-xs font-bold text-slate-700">{log.model}</td>
-                  <td className="px-6 py-5">
-                    <div className={`text-xs font-bold ${log.risk_score > 50 ? 'text-red-500' : 'text-emerald-500'}`}>
-                      {log.risk_score}%
+                  <td className="px-8 py-6 text-xs font-bold text-slate-600 uppercase tracking-tighter">{log.model}</td>
+                  <td className="px-8 py-6">
+                    <div className={`text-xs font-black flex items-center gap-2 ${log.risk_score > 50 ? 'text-red-500' : 'text-indigo-500'}`}>
+                      <div className={`w-2 h-2 rounded-full ${log.risk_score > 50 ? 'bg-red-500 animate-pulse' : 'bg-indigo-500'}`}></div>
+                      {log.risk_score}% Severity
                     </div>
                   </td>
-                  <td className="px-6 py-5">
-                    <span className={`px-2 py-1 rounded text-[10px] font-bold uppercase ${
-                      log.action_taken === 'BLOCK' ? 'bg-red-50 text-red-700' : 
-                      log.action_taken === 'REDACT' ? 'bg-amber-50 text-amber-700' : 
-                      'bg-emerald-50 text-emerald-700'
+                  <td className="px-8 py-6">
+                    <span className={`px-3 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest border ${
+                      log.action_taken === 'BLOCK' ? 'bg-red-50 text-red-700 border-red-100' : 
+                      log.action_taken === 'REDACT' ? 'bg-amber-50 text-amber-700 border-amber-100' : 
+                      'bg-indigo-50 text-indigo-700 border-indigo-100'
                     }`}>
                       {log.action_taken}
                     </span>
                   </td>
-                  <td className="px-6 py-5">
+                  <td className="px-8 py-6">
                     <button 
                       onClick={() => setSelectedLog(log)}
-                      className="text-slate-400 hover:text-emerald-600 p-2 hover:bg-emerald-50 rounded-lg transition-all"
+                      className="text-slate-400 hover:text-indigo-600 p-3 hover:bg-indigo-50 rounded-2xl transition-all border border-transparent hover:border-indigo-100 shadow-sm"
                       title="Inspect Transaction"
                     >
-                      <ExternalLink size={16} />
+                      <ExternalLink size={18} />
                     </button>
                   </td>
                 </tr>
@@ -171,61 +174,61 @@ const AuditHistory: React.FC<AuditHistoryProps> = ({ user }) => {
 
       {/* Details Modal */}
       {selectedLog && (
-        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-[100] flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-3xl rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-              <div className="flex items-center gap-3">
-                <div className="bg-emerald-500 p-2 rounded-lg text-white">
-                  <Shield size={20} />
+        <div className="fixed inset-0 bg-slate-950/90 backdrop-blur-xl z-[100] flex items-center justify-center p-4">
+          <div className="bg-white w-full max-w-3xl rounded-[40px] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 ring-1 ring-white/20">
+            <div className="p-8 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+              <div className="flex items-center gap-4">
+                <div className="bg-indigo-600 p-3 rounded-2xl text-white shadow-xl shadow-indigo-600/30">
+                  <Shield size={24} />
                 </div>
                 <div>
-                  <h3 className="font-bold text-slate-900">Transaction Analysis</h3>
-                  <p className="text-[10px] text-slate-500 font-mono">TXID: {selectedLog.id}</p>
+                  <h3 className="font-black text-slate-900 uppercase tracking-widest text-sm">Post-Interception Analysis</h3>
+                  <p className="text-[10px] text-slate-400 font-mono mt-1">UUID: {selectedLog.id}</p>
                 </div>
               </div>
               <button onClick={() => setSelectedLog(null)} className="p-2 hover:bg-slate-200 rounded-full transition-all text-slate-400">
-                <X size={20} />
+                <X size={24} />
               </button>
             </div>
 
-            <div className="p-8 space-y-6 max-h-[70vh] overflow-y-auto">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Risk Level</span>
-                  <p className={`text-xl font-bold mt-1 ${selectedLog.risk_score > 50 ? 'text-red-500' : 'text-emerald-500'}`}>
-                    {selectedLog.risk_score}% Severity
+            <div className="p-10 space-y-8 max-h-[70vh] overflow-y-auto">
+              <div className="grid grid-cols-2 gap-6">
+                <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100">
+                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Detected Severity</span>
+                  <p className={`text-2xl font-black mt-2 tracking-tight ${selectedLog.risk_score > 50 ? 'text-red-600' : 'text-indigo-600'}`}>
+                    {selectedLog.risk_score}% RISK
                   </p>
                 </div>
-                <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Enforced Action</span>
-                  <p className="text-xl font-bold text-slate-900 mt-1 uppercase tracking-tighter">{selectedLog.action_taken}</p>
+                <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100">
+                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Enforcement Disposition</span>
+                  <p className="text-2xl font-black text-slate-900 mt-2 tracking-tighter uppercase">{selectedLog.action_taken}</p>
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <label className="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
-                  <Lock size={12} /> Original Intercepted Content
+              <div className="space-y-3">
+                <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] flex items-center gap-3">
+                  <Lock size={14} className="text-slate-400" /> RAW NEURAL INBOUND
                 </label>
-                <div className="bg-slate-950 text-slate-300 p-6 rounded-2xl font-mono text-sm leading-relaxed border border-slate-800">
+                <div className="bg-slate-950 text-slate-400 p-8 rounded-[32px] font-mono text-xs leading-relaxed border border-slate-900 shadow-inner">
                   {selectedLog.prompt_original}
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <label className="text-xs font-bold text-emerald-600 uppercase tracking-widest flex items-center gap-2">
-                  <FileDigit size={12} /> Sanitized Outbound Content
+              <div className="space-y-3">
+                <label className="text-[10px] font-black text-indigo-500 uppercase tracking-[0.2em] flex items-center gap-3">
+                  <FileDigit size={14} /> SANITIZED NEURAL OUTBOUND
                 </label>
-                <div className="bg-emerald-50 text-emerald-900 p-6 rounded-2xl font-mono text-sm leading-relaxed border border-emerald-100">
+                <div className="bg-indigo-50/50 text-indigo-900 p-8 rounded-[32px] font-mono text-xs leading-relaxed border border-indigo-100">
                   {selectedLog.prompt_sanitized}
                 </div>
               </div>
 
               {selectedLog.detected_entities && selectedLog.detected_entities.length > 0 && (
-                <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-400 uppercase tracking-widest">Detected Compliance Issues</label>
+                <div className="space-y-3">
+                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Detected Violations</label>
                   <div className="flex flex-wrap gap-2">
                     {selectedLog.detected_entities.map((ent: string, i: number) => (
-                      <span key={i} className="px-3 py-1 bg-red-50 text-red-600 border border-red-100 rounded-full text-[10px] font-bold uppercase tracking-tight">
+                      <span key={i} className="px-4 py-2 bg-red-500 text-white rounded-full text-[10px] font-black uppercase tracking-widest shadow-lg shadow-red-500/20">
                         {ent}
                       </span>
                     ))}
@@ -234,12 +237,12 @@ const AuditHistory: React.FC<AuditHistoryProps> = ({ user }) => {
               )}
             </div>
 
-            <div className="p-6 bg-slate-50 border-t border-slate-100 flex justify-end">
+            <div className="p-8 bg-slate-50/50 border-t border-slate-100 flex justify-end">
               <button 
                 onClick={() => setSelectedLog(null)}
-                className="px-6 py-2 bg-slate-900 text-white font-bold rounded-xl hover:bg-slate-800 transition-all text-sm"
+                className="px-10 py-3 bg-slate-900 text-white font-black rounded-2xl hover:bg-slate-800 transition-all text-xs uppercase tracking-widest shadow-xl shadow-slate-200"
               >
-                Close Report
+                Close Audit Analysis
               </button>
             </div>
           </div>

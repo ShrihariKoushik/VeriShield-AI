@@ -55,7 +55,7 @@ const App: React.FC = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center">
-        <Loader2 className="animate-spin text-emerald-500" size={48} />
+        <Loader2 className="animate-spin text-indigo-500" size={48} />
       </div>
     );
   }
@@ -101,15 +101,15 @@ const App: React.FC = () => {
             >
               <Menu size={24} />
             </button>
-            <div className="relative w-full max-w-xs md:max-w-md hidden sm:block text-slate-400 text-sm italic">
-               Connected Gateway Endpoint: SG-PROX-01
+            <div className="relative w-full max-w-xs md:max-w-md hidden sm:block text-slate-400 text-[10px] font-bold uppercase tracking-widest">
+               Gateway: <span className="text-indigo-600">SG-PROX-V2.01</span>
             </div>
           </div>
 
           <div className="flex items-center gap-2 lg:gap-6 relative">
-            <div className="hidden md:flex items-center gap-2 px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-full border border-emerald-100">
+            <div className="hidden md:flex items-center gap-2 px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-full border border-indigo-100">
               <Shield size={14} />
-              <span className="text-[10px] font-bold uppercase tracking-tight">Proxy: Active</span>
+              <span className="text-[10px] font-bold uppercase tracking-tight">Vault Protocol: Active</span>
             </div>
             
             <div className="relative" ref={notificationRef}>
@@ -118,19 +118,19 @@ const App: React.FC = () => {
                 className={`relative p-2 rounded-lg transition-colors ${showNotifications ? 'bg-slate-100 text-slate-900' : 'text-slate-400 hover:text-slate-600'}`}
               >
                 <Bell size={20} />
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-indigo-500 rounded-full border-2 border-white"></span>
               </button>
 
               {showNotifications && (
                 <div className="absolute right-0 mt-4 w-80 bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in slide-in-from-top-2">
                   <div className="p-4 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
-                    <h4 className="font-bold text-slate-900 text-sm">Proxy Alerts</h4>
+                    <h4 className="font-bold text-slate-900 text-sm">Security Alerts</h4>
                     <button onClick={() => setShowNotifications(false)} className="text-slate-400 hover:text-slate-900"><X size={16} /></button>
                   </div>
                   <div className="divide-y divide-slate-50 max-h-96 overflow-y-auto">
                     {notifications.map(n => (
                       <div key={n.id} className="p-4 hover:bg-slate-50 transition-all flex gap-3">
-                        <div className={`mt-0.5 ${n.type === 'alert' ? 'text-red-500' : 'text-blue-500'}`}>
+                        <div className={`mt-0.5 ${n.type === 'alert' ? 'text-red-500' : 'text-indigo-500'}`}>
                           {n.type === 'alert' ? <AlertCircle size={16} /> : <Info size={16} />}
                         </div>
                         <div>
@@ -141,7 +141,7 @@ const App: React.FC = () => {
                     ))}
                   </div>
                   <div className="p-3 border-t border-slate-50 text-center">
-                    <button className="text-[10px] font-bold uppercase text-emerald-600 tracking-widest hover:underline">Clear All Alerts</button>
+                    <button className="text-[10px] font-bold uppercase text-indigo-600 tracking-widest hover:underline">Dismiss All Alerts</button>
                   </div>
                 </div>
               )}
@@ -150,7 +150,7 @@ const App: React.FC = () => {
             <div className="flex items-center gap-3 pl-2 lg:pl-6 border-l border-slate-100">
               <div className="text-right hidden sm:block">
                 <p className="text-xs font-bold text-slate-900 leading-none">{session.user.email?.split('@')[0]}</p>
-                <p className="text-[9px] text-emerald-500 uppercase font-bold tracking-tighter">Secure Account</p>
+                <p className="text-[9px] text-indigo-500 uppercase font-bold tracking-tighter">Verified Identity</p>
               </div>
               <button 
                 onClick={handleLogout}
@@ -168,10 +168,10 @@ const App: React.FC = () => {
         </div>
 
         <footer className="px-4 lg:px-8 py-4 bg-white border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-4 text-center sm:text-left">
-          <p className="text-[9px] text-slate-400 font-medium uppercase tracking-widest">VeriShield AI Gateway v2.5.0</p>
+          <p className="text-[9px] text-slate-400 font-medium uppercase tracking-[0.2em]">VeriShield Security Layer v2.5.0</p>
           <div className="flex gap-4">
-            <span className="text-[9px] text-emerald-500 font-bold flex items-center gap-1 uppercase tracking-tighter">
-              <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div> DB Connection: Stable
+            <span className="text-[9px] text-indigo-500 font-bold flex items-center gap-1 uppercase tracking-tighter">
+              <div className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse"></div> End-to-End Encryption Enabled
             </span>
           </div>
         </footer>
