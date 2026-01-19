@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { Send, ShieldAlert, CheckCircle2, AlertTriangle, FileDigit, User, Loader2, ShieldCheck, Lock, Activity, Eye, ArrowRight, Database, Timer, RefreshCw } from 'lucide-react';
+import { Send, ShieldAlert, CheckCircle2, AlertTriangle, FileDigit, User, Loader2, ShieldCheck, Lock, Activity, Eye, ArrowRight, Database, Timer, RefreshCw, Code } from 'lucide-react';
 import { VeriShieldInspector } from '../services/geminiService';
 import { InspectionResult, PolicyAction } from '../types';
 import { supabase } from '../lib/supabase';
@@ -19,6 +19,7 @@ const GatewaySimulator: React.FC<GatewaySimulatorProps> = ({ user }) => {
   const [auditHash, setAuditHash] = useState<string | null>(null);
   const [showSavedToast, setShowSavedToast] = useState(false);
   const [latencyMetrics, setLatencyMetrics] = useState<{ p50: number, p95: number } | null>(null);
+  const [proxyMode, setProxyMode] = useState<'manual' | 'extension'>('manual');
 
   const handleClear = () => {
     setPrompt('');
@@ -52,7 +53,8 @@ const GatewaySimulator: React.FC<GatewaySimulatorProps> = ({ user }) => {
       // Phase 3: Cryptographic commit
       const hash = await inspector.createAuditHash(prompt, inspectionResult.sanitizedPrompt, {
         timestamp: new Date().toISOString(),
-        model: 'VeriShield-Vault-PRO'
+        model: 'VeriShield-Vault-PRO',
+        origin: proxyMode
       });
       setAuditHash(hash);
 
@@ -64,7 +66,7 @@ const GatewaySimulator: React.FC<GatewaySimulatorProps> = ({ user }) => {
         risk_score: inspectionResult.riskScore,
         action_taken: inspectionResult.suggestedAction,
         detected_entities: inspectionResult.detectedEntities,
-        model: 'VeriShield-Vault-PRO'
+        model: proxyMode === 'extension' ? 'VS-Code-Extension' : 'VeriShield-Vault-PRO'
       });
       
       if (error) {
@@ -123,9 +125,25 @@ const GatewaySimulator: React.FC<GatewaySimulatorProps> = ({ user }) => {
           <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Interception Console</h2>
           <p className="text-slate-500 text-sm">Ephemeral RAM inspection. Policy Engine holds final authority over Neural Inferences.</p>
         </div>
-        <div className="flex gap-3 bg-slate-950 px-5 py-2.5 rounded-full border border-slate-900 shadow-xl shadow-slate-200">
-          <div className="w-2.5 h-2.5 rounded-full bg-indigo-500 animate-pulse mt-1.5 shadow-[0_0_10px_rgba(79,70,229,0.8)]"></div>
-          <span className="text-[11px] font-black text-white uppercase tracking-[0.2em]">Data Plane Active</span>
+        <div className="flex gap-4">
+           <div className="flex bg-slate-100 p-1 rounded-2xl border border-slate-200 shadow-inner">
+             <button 
+                onClick={() => setProxyMode('manual')}
+                className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all ${proxyMode === 'manual' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400'}`}
+             >
+                Manual
+             </button>
+             <button 
+                onClick={() => setProxyMode('extension')}
+                className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all flex items-center gap-2 ${proxyMode === 'extension' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/20' : 'text-slate-400'}`}
+             >
+                <Code size={12} /> VS Extension
+             </button>
+           </div>
+          <div className="flex gap-3 bg-slate-950 px-5 py-2.5 rounded-full border border-slate-900 shadow-xl shadow-slate-200">
+            <div className="w-2.5 h-2.5 rounded-full bg-indigo-500 animate-pulse mt-1.5 shadow-[0_0_10px_rgba(79,70,229,0.8)]"></div>
+            <span className="text-[11px] font-black text-white uppercase tracking-[0.2em]">Data Plane Active</span>
+          </div>
         </div>
       </header>
 
@@ -145,7 +163,8 @@ const GatewaySimulator: React.FC<GatewaySimulatorProps> = ({ user }) => {
           <div className="bg-slate-950 rounded-[32px] shadow-2xl border border-slate-800 overflow-hidden flex flex-col h-[500px] ring-1 ring-white/5">
             <div className="p-5 bg-slate-900/50 border-b border-slate-800 flex justify-between items-center">
               <span className="text-[11px] font-bold text-slate-400 uppercase flex items-center gap-3 tracking-[0.2em]">
-                <User size={14} className="text-indigo-400" /> Ephemeral Memory Terminal
+                {proxyMode === 'extension' ? <Code size={14} className="text-indigo-400" /> : <User size={14} className="text-indigo-400" />} 
+                {proxyMode === 'extension' ? 'VS Code Proxy Feed' : 'Ephemeral Memory Terminal'}
               </span>
               <div className="flex gap-1.5">
                 <div className="w-2.5 h-2.5 rounded-full bg-slate-800"></div>
@@ -157,7 +176,7 @@ const GatewaySimulator: React.FC<GatewaySimulatorProps> = ({ user }) => {
               <textarea
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
-                placeholder="Paste corporate AI interaction payload here..."
+                placeholder={proxyMode === 'extension' ? "Simulating interception of VS Code prompt..." : "Paste corporate AI interaction payload here..."}
                 className="w-full h-full p-10 bg-slate-950 text-white caret-indigo-500 placeholder:text-slate-700 resize-none focus:outline-none focus:ring-1 focus:ring-indigo-500/30 text-lg font-medium leading-relaxed selection:bg-indigo-500/30"
                 spellCheck={false}
               />
@@ -181,7 +200,7 @@ const GatewaySimulator: React.FC<GatewaySimulatorProps> = ({ user }) => {
                 >
                   {isProcessing ? <Loader2 className="animate-spin" size={20} /> : <ShieldCheck size={20} />}
                   <span className="font-black text-xs uppercase tracking-[0.15em]">
-                    {isProcessing ? 'Inspecting RAM' : 'Vault Scan'}
+                    {isProcessing ? 'Inspecting RAM' : proxyMode === 'extension' ? 'Proxy Handshake' : 'Vault Scan'}
                   </span>
                 </button>
               </div>
@@ -228,7 +247,7 @@ const GatewaySimulator: React.FC<GatewaySimulatorProps> = ({ user }) => {
               <div className="bg-slate-950 rounded-[32px] overflow-hidden shadow-2xl border border-slate-900 ring-1 ring-white/5">
                 <div className="px-6 py-4 bg-slate-900 border-b border-slate-800 flex justify-between items-center">
                   <span className="text-[10px] font-black text-indigo-400 uppercase tracking-[0.2em] flex items-center gap-3">
-                    <FileDigit size={14} /> Sanitized Neural Stream
+                    <FileDigit size={14} /> {proxyMode === 'extension' ? 'Egress via Extension' : 'Sanitized Neural Stream'}
                   </span>
                   <div className="bg-indigo-500/10 text-indigo-400 px-3 py-1 rounded-full text-[9px] font-black tracking-widest border border-indigo-500/20">mTLS ENCRYPTED</div>
                 </div>
@@ -260,10 +279,16 @@ const GatewaySimulator: React.FC<GatewaySimulatorProps> = ({ user }) => {
           ) : (
             <div className="h-[500px] flex flex-col items-center justify-center p-12 text-center bg-white border-2 border-dashed border-slate-200 rounded-[40px] shadow-inner shadow-slate-100/50">
                <div className="bg-slate-50 p-8 rounded-[32px] mb-6 border border-slate-100">
-                 <Lock size={48} className="text-slate-200" />
+                 {proxyMode === 'extension' ? <Code size={48} className="text-indigo-200" /> : <Lock size={48} className="text-slate-200" />}
                </div>
-               <h3 className="font-black text-slate-400 uppercase tracking-[0.2em] text-sm">Security Terminal Idle</h3>
-               <p className="text-xs text-slate-400 mt-3 max-w-xs font-bold leading-relaxed">Input neural payload to trigger high-fidelity vault inspection and compliance routing.</p>
+               <h3 className="font-black text-slate-400 uppercase tracking-[0.2em] text-sm">
+                 {proxyMode === 'extension' ? 'Awaiting VS Code Proxy Packet' : 'Security Terminal Idle'}
+               </h3>
+               <p className="text-xs text-slate-400 mt-3 max-w-xs font-bold leading-relaxed">
+                 {proxyMode === 'extension' 
+                   ? 'The extension is standing by to intercept neural payloads from your IDE.' 
+                   : 'Input neural payload to trigger high-fidelity vault inspection and compliance routing.'}
+               </p>
             </div>
           )}
         </div>
