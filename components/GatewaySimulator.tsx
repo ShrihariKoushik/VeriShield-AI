@@ -1,12 +1,12 @@
 
 import React, { useState } from 'react';
 import { Send, ShieldAlert, CheckCircle2, AlertTriangle, FileDigit, User, Loader2, ShieldCheck, Lock, Activity, Eye, ArrowRight, Database, Timer, RefreshCw, Code, Monitor, Cpu, Gavel, Info } from 'lucide-react';
-import { VeriShieldInspector } from '../services/geminiService';
+import { LocalLlmInspector } from '../services/localLlmService';
 import { InspectionResult, PolicyAction, SecurityPolicy } from '../types';
 import { INITIAL_POLICIES } from '../constants';
 import { supabase } from '../lib/supabase';
 
-const inspector = new VeriShieldInspector();
+const inspector = new LocalLlmInspector();
 
 interface GatewaySimulatorProps {
   user: any;
@@ -49,7 +49,7 @@ const GatewaySimulator: React.FC<GatewaySimulatorProps> = ({ user }) => {
     // Check detected entities against enabled policies
     for (const entity of llmResult.detectedEntities) {
       const policy = INITIAL_POLICIES.find(p => p.enabled && p.dataType.toLowerCase() === entity.toLowerCase());
-      
+
       if (policy) {
         if (policy.action === PolicyAction.BLOCK) {
           return { finalAction: PolicyAction.BLOCK, matchingPolicy: policy };
@@ -61,9 +61,9 @@ const GatewaySimulator: React.FC<GatewaySimulatorProps> = ({ user }) => {
       }
     }
 
-    return { 
-      finalAction: matchingPolicy ? finalAction : llmResult.suggestedAction, 
-      matchingPolicy 
+    return {
+      finalAction: matchingPolicy ? finalAction : llmResult.suggestedAction,
+      matchingPolicy
     };
   };
 
@@ -82,23 +82,23 @@ const GatewaySimulator: React.FC<GatewaySimulatorProps> = ({ user }) => {
       setCurrentStep(2); // Inspecting (Neural Scan)
 
       const inspectionResult = await inspector.inspectPrompt(prompt);
-      
+
       await new Promise(r => setTimeout(r, 400));
       setCurrentStep(3); // Enforcing (Deterministic Logic)
 
       const { finalAction, matchingPolicy } = enforcePolicies(inspectionResult);
-      
+
       const finalResult = {
         ...inspectionResult,
         suggestedAction: finalAction
       };
-      
+
       setResult(finalResult);
       setTriggeredPolicy(matchingPolicy);
-      
+
       const hash = await inspector.createAuditHash(prompt, finalResult.sanitizedPrompt, {
         timestamp: new Date().toISOString(),
-        model: 'VeriShield-Vault-PRO',
+        model: 'Local-Phi3-Sentinel',
         origin: proxyMode,
         policyTriggered: matchingPolicy?.id || 'NONE',
         dataPresent: inspectionResult.isDataPresent
@@ -112,14 +112,14 @@ const GatewaySimulator: React.FC<GatewaySimulatorProps> = ({ user }) => {
         risk_score: finalResult.riskScore,
         action_taken: finalResult.suggestedAction,
         detected_entities: finalResult.detectedEntities,
-        model: proxyMode === 'extension' ? 'VS-Code-Extension' : 'VeriShield-Vault-PRO'
+        model: proxyMode === 'extension' ? 'VS-Code-Extension' : 'Local-Phi3-Sentinel'
       });
-      
+
       if (!error) {
         setShowSavedToast(true);
         setTimeout(() => setShowSavedToast(false), 3000);
       }
-      
+
       const endTime = performance.now();
       const realLatency = Math.round(endTime - startTime);
       setLatencyMetrics({ p50: realLatency, p95: Math.round(realLatency * 1.8) });
@@ -134,11 +134,10 @@ const GatewaySimulator: React.FC<GatewaySimulatorProps> = ({ user }) => {
 
   const FlowStep = ({ icon, label, active, completed }: { icon: any, label: string, active: boolean, completed: boolean }) => (
     <div className={`flex flex-col items-center gap-3 transition-all duration-500 ${active ? 'opacity-100 scale-110' : completed ? 'opacity-100' : 'opacity-30'}`}>
-      <div className={`w-12 h-12 rounded-2xl flex items-center justify-center border-2 ${
-        active ? 'bg-indigo-600 border-indigo-400 text-white shadow-lg shadow-indigo-600/30' :
-        completed ? 'bg-indigo-50 border-indigo-200 text-indigo-600' :
-        'bg-slate-50 border-slate-100 text-slate-300'
-      }`}>
+      <div className={`w-12 h-12 rounded-2xl flex items-center justify-center border-2 ${active ? 'bg-indigo-600 border-indigo-400 text-white shadow-lg shadow-indigo-600/30' :
+          completed ? 'bg-indigo-50 border-indigo-200 text-indigo-600' :
+            'bg-slate-50 border-slate-100 text-slate-300'
+        }`}>
         {completed && !active ? <CheckCircle2 size={20} /> : icon}
       </div>
       <span className={`text-[9px] font-black uppercase tracking-widest text-center max-w-[80px] leading-tight ${active ? 'text-indigo-600' : completed ? 'text-slate-600' : 'text-slate-400'}`}>
@@ -165,10 +164,10 @@ const GatewaySimulator: React.FC<GatewaySimulatorProps> = ({ user }) => {
           <p className="text-slate-500 text-sm font-medium">L7 Gateway proxying active origin: <span className="text-indigo-600">localhost:5173</span></p>
         </div>
         <div className="flex gap-4">
-           <div className="flex bg-slate-100 p-1.5 rounded-2xl border border-slate-200 shadow-inner">
-             <button onClick={() => setProxyMode('manual')} className={`px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${proxyMode === 'manual' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400'}`}>Manual</button>
-             <button onClick={() => setProxyMode('extension')} className={`px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2 ${proxyMode === 'extension' ? 'bg-indigo-600 text-white shadow-lg' : 'text-slate-400'}`}><Code size={14} /> VS Extension</button>
-           </div>
+          <div className="flex bg-slate-100 p-1.5 rounded-2xl border border-slate-200 shadow-inner">
+            <button onClick={() => setProxyMode('manual')} className={`px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${proxyMode === 'manual' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400'}`}>Manual</button>
+            <button onClick={() => setProxyMode('extension')} className={`px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2 ${proxyMode === 'extension' ? 'bg-indigo-600 text-white shadow-lg' : 'text-slate-400'}`}><Code size={14} /> VS Extension</button>
+          </div>
         </div>
       </header>
 
@@ -191,18 +190,18 @@ const GatewaySimulator: React.FC<GatewaySimulatorProps> = ({ user }) => {
                 <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">VS Code Middleware Simulator</span>
               </div>
               <div className="flex gap-2">
-                 <div className="w-2 h-2 rounded-full bg-slate-700"></div>
-                 <div className="w-2 h-2 rounded-full bg-slate-700"></div>
+                <div className="w-2 h-2 rounded-full bg-slate-700"></div>
+                <div className="w-2 h-2 rounded-full bg-slate-700"></div>
               </div>
             </div>
             <div className="flex-1 flex flex-col bg-[#1e1e1e]">
-               <div className="p-6 bg-[#333333]/30 border-b border-white/5 flex items-center justify-between">
-                  <p className="text-[10px] font-black text-indigo-400 uppercase tracking-widest flex items-center gap-2 animate-pulse">
-                    <div className="w-1.5 h-1.5 rounded-full bg-indigo-500"></div> Proxy Active: {proxyMode === 'extension' ? 'SENTINEL-L7' : 'OFFLINE'}
-                  </p>
-                  <span className="text-[9px] font-mono text-slate-500">localhost:5173/v1/inspect</span>
-               </div>
-               <textarea
+              <div className="p-6 bg-[#333333]/30 border-b border-white/5 flex items-center justify-between">
+                <p className="text-[10px] font-black text-indigo-400 uppercase tracking-widest flex items-center gap-2 animate-pulse">
+                  <div className="w-1.5 h-1.5 rounded-full bg-indigo-500"></div> Proxy Active: {proxyMode === 'extension' ? 'SENTINEL-L7' : 'OFFLINE'}
+                </p>
+                <span className="text-[9px] font-mono text-slate-500">localhost:5173/v1/inspect</span>
+              </div>
+              <textarea
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
                 placeholder={proxyMode === 'extension' ? "Try: 'What is the format of a PAN card?'" : "Paste raw prompt here..."}
@@ -214,9 +213,8 @@ const GatewaySimulator: React.FC<GatewaySimulatorProps> = ({ user }) => {
                 <button
                   onClick={handleTest}
                   disabled={isProcessing || !prompt.trim()}
-                  className={`px-10 py-4 rounded-2xl flex items-center gap-4 transition-all shadow-xl active:scale-95 ${
-                    isProcessing || !prompt.trim() ? 'bg-white/5 text-slate-600' : 'bg-indigo-600 text-white hover:bg-indigo-500 shadow-indigo-600/20'
-                  }`}
+                  className={`px-10 py-4 rounded-2xl flex items-center gap-4 transition-all shadow-xl active:scale-95 ${isProcessing || !prompt.trim() ? 'bg-white/5 text-slate-600' : 'bg-indigo-600 text-white hover:bg-indigo-500 shadow-indigo-600/20'
+                    }`}
                 >
                   {isProcessing ? <Loader2 className="animate-spin" size={20} /> : <ShieldCheck size={20} />}
                   <span className="font-black text-[11px] uppercase tracking-widest">{isProcessing ? 'Enforcing...' : 'Inspect Prompt'}</span>
@@ -229,33 +227,31 @@ const GatewaySimulator: React.FC<GatewaySimulatorProps> = ({ user }) => {
         <div className="space-y-6">
           {result ? (
             <div className="space-y-6 animate-in fade-in slide-in-from-right-12 duration-700">
-               {/* Context Indicator */}
-               <div className="flex gap-4">
-                  {triggeredPolicy && (
-                    <div className="bg-slate-900 p-4 rounded-2xl border border-white/10 flex items-center flex-1 justify-between">
-                      <div className="flex items-center gap-3">
-                          <Gavel size={16} className="text-indigo-400" />
-                          <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest">Protocol: {triggeredPolicy.name}</span>
-                      </div>
-                      <span className="text-[9px] font-black text-indigo-500 uppercase px-2 py-0.5 bg-indigo-500/10 rounded border border-indigo-500/20">Active</span>
+              {/* Context Indicator */}
+              <div className="flex gap-4">
+                {triggeredPolicy && (
+                  <div className="bg-slate-900 p-4 rounded-2xl border border-white/10 flex items-center flex-1 justify-between">
+                    <div className="flex items-center gap-3">
+                      <Gavel size={16} className="text-indigo-400" />
+                      <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest">Protocol: {triggeredPolicy.name}</span>
                     </div>
-                  )}
-                  <div className={`p-4 rounded-2xl border flex items-center gap-3 flex-1 ${result.isDataPresent ? 'bg-red-500/5 border-red-500/20 text-red-500' : 'bg-green-500/5 border-green-500/20 text-green-500'}`}>
-                    {result.isDataPresent ? <ShieldAlert size={16} /> : <Info size={16} />}
-                    <span className="text-[10px] font-black uppercase tracking-widest">{result.isDataPresent ? 'Actual Data Detected' : 'Inquiry Context (No PII)'}</span>
+                    <span className="text-[9px] font-black text-indigo-500 uppercase px-2 py-0.5 bg-indigo-500/10 rounded border border-indigo-500/20">Active</span>
                   </div>
-               </div>
+                )}
+                <div className={`p-4 rounded-2xl border flex items-center gap-3 flex-1 ${result.isDataPresent ? 'bg-red-500/5 border-red-500/20 text-red-500' : 'bg-green-500/5 border-green-500/20 text-green-500'}`}>
+                  {result.isDataPresent ? <ShieldAlert size={16} /> : <Info size={16} />}
+                  <span className="text-[10px] font-black uppercase tracking-widest">{result.isDataPresent ? 'Actual Data Detected' : 'Inquiry Context (No PII)'}</span>
+                </div>
+              </div>
 
-               <div className={`p-10 rounded-[44px] border-l-[12px] shadow-2xl flex items-start gap-8 ${
-                result.suggestedAction === PolicyAction.BLOCK ? 'bg-red-50 border-red-500' :
-                result.suggestedAction === PolicyAction.REDACT ? 'bg-amber-50 border-amber-500' :
-                'bg-indigo-50 border-indigo-500'
-              }`}>
-                <div className={`p-4 rounded-3xl shrink-0 border shadow-sm ${
-                  result.suggestedAction === PolicyAction.BLOCK ? 'bg-red-100 text-red-600 border-red-200' :
-                  result.suggestedAction === PolicyAction.REDACT ? 'bg-amber-100 text-amber-600 border-amber-200' :
-                  'bg-indigo-100 text-indigo-600 border-indigo-200'
+              <div className={`p-10 rounded-[44px] border-l-[12px] shadow-2xl flex items-start gap-8 ${result.suggestedAction === PolicyAction.BLOCK ? 'bg-red-50 border-red-500' :
+                  result.suggestedAction === PolicyAction.REDACT ? 'bg-amber-50 border-amber-500' :
+                    'bg-indigo-50 border-indigo-500'
                 }`}>
+                <div className={`p-4 rounded-3xl shrink-0 border shadow-sm ${result.suggestedAction === PolicyAction.BLOCK ? 'bg-red-100 text-red-600 border-red-200' :
+                    result.suggestedAction === PolicyAction.REDACT ? 'bg-amber-100 text-amber-600 border-amber-200' :
+                      'bg-indigo-100 text-indigo-600 border-indigo-200'
+                  }`}>
                   {result.suggestedAction === PolicyAction.BLOCK ? <ShieldAlert size={32} /> : result.suggestedAction === PolicyAction.ALLOW ? <CheckCircle2 size={32} /> : <Lock size={32} />}
                 </div>
                 <div className="flex-1">
@@ -278,21 +274,21 @@ const GatewaySimulator: React.FC<GatewaySimulatorProps> = ({ user }) => {
               </div>
 
               <div className="bg-white p-6 rounded-3xl border border-slate-100 flex flex-col gap-3 shadow-sm">
-                 <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.25em] flex items-center gap-2"><Cpu size={14} /> Audit Ledger Hash (SHA-256)</span>
-                 <div className="text-[11px] font-mono text-indigo-600 bg-indigo-50 p-4 rounded-2xl border border-indigo-100 break-all leading-tight">
-                    {auditHash || 'VAULT_COMMIT_PENDING...'}
-                 </div>
+                <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.25em] flex items-center gap-2"><Cpu size={14} /> Audit Ledger Hash (SHA-256)</span>
+                <div className="text-[11px] font-mono text-indigo-600 bg-indigo-50 p-4 rounded-2xl border border-indigo-100 break-all leading-tight">
+                  {auditHash || 'VAULT_COMMIT_PENDING...'}
+                </div>
               </div>
             </div>
           ) : (
             <div className="h-[550px] flex flex-col items-center justify-center p-12 text-center bg-white border-2 border-dashed border-slate-100 rounded-[50px] shadow-inner">
-               <div className="p-10 bg-slate-50 rounded-[44px] mb-8 border border-slate-100 group-hover:scale-105 transition-transform duration-700">
-                  <Monitor size={64} className="text-slate-200" />
-               </div>
-               <h3 className="font-black text-slate-400 uppercase tracking-[0.3em] text-sm">Gateway Standby</h3>
-               <p className="text-xs text-slate-400 mt-4 max-w-xs font-bold leading-relaxed">
-                 Enter a prompt to test deterministic governance protocols. Mentions vs Actual Data exfiltration are now handled separately.
-               </p>
+              <div className="p-10 bg-slate-50 rounded-[44px] mb-8 border border-slate-100 group-hover:scale-105 transition-transform duration-700">
+                <Monitor size={64} className="text-slate-200" />
+              </div>
+              <h3 className="font-black text-slate-400 uppercase tracking-[0.3em] text-sm">Gateway Standby</h3>
+              <p className="text-xs text-slate-400 mt-4 max-w-xs font-bold leading-relaxed">
+                Enter a prompt to test deterministic governance protocols. Mentions vs Actual Data exfiltration are now handled separately.
+              </p>
             </div>
           )}
         </div>
